@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Word Guessing Game - ปริศนาอักษรไขว้</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .game-container {
+            display: flex;
+            gap: 30px;
+            padding: 30px;
+            flex-wrap: wrap;
+        }
+
+        .crossword-section {
+            flex: 1;
+            min-width: 400px;
+        }
+
+        .clues-section {
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .difficulty-selector {
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .difficulty-btn {
+            background: #f8f9fa;
+            border: 2px solid #dee2e6;
+            padding: 10px 20px;
+            margin: 0 5px;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: 600;
+        }
+
+        .difficulty-btn.active {
+            background: #4facfe;
+            color: white;
+            border-color: #4facfe;
+        }
+
+        .difficulty-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .crossword-grid {
+            display: grid;
+            grid-template-columns: repeat(10, 40px);
+            grid-template-rows: repeat(10, 40px);
+            gap: 2px;
+            justify-content: center;
+            margin: 20px 0;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .cell {
+            width: 40px;
+            height: 40px;
+            border: 2px solid #dee2e6;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 16px;
+            background: white;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .cell.black {
+            background: #343a40;
+            border-color: #343a40;
+        }
+
+        .cell.active {
+            background: #e3f2fd;
+            border-color: #2196f3;
+        }
+
+        .cell.correct {
+            background: #c8e6c9;
+            border-color: #4caf50;
+        }
+
+        .cell input {
+            width: 100%;
+            height: 100%;
+            border: none;
+            text-align: center;
+            font-size: 16px;
+            font-weight: bold;
+            background: transparent;
+            text-transform: uppercase;
+        }
+
+        .cell input:focus {
+            outline: none;
+        }
+
+        .cell-number {
+            position: absolute;
+            top: 2px;
+            left: 2px;
+            font-size: 10px;
+            color: #666;
+            font-weight: normal;
+        }
+
+        .clues {
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .clues h3 {
+            color: #495057;
+            margin-bottom: 15px;
+            font-size: 1.3rem;
+        }
+
+        .clue-item {
+            margin-bottom: 10px;
+            padding: 10px;
+            background: white;
+            border-radius: 8px;
+            border-left: 4px solid #4facfe;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .clue-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+
+        .clue-item.completed {
+            background: #c8e6c9;
+            border-left-color: #4caf50;
+        }
+
+        .clue-number {
+            font-weight: bold;
+            color: #4facfe;
+            margin-right: 8px;
+        }
+
+        .stats {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 20px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #4facfe;
+        }
+
+        .stat-label {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-size: 1rem;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, #56ab2f 0%, #a8e6cf 100%);
+            color: white;
+        }
+
+        .btn-warning {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .timer {
+            text-align: center;
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #495057;
+            margin-bottom: 20px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #e9ecef;
+            border-radius: 5px;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #4facfe, #00f2fe);
+            transition: width 0.3s ease;
+            border-radius: 5px;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            margin: 20px;
+            animation: modalSlideIn 0.3s ease;
+        }
+
+        @keyframes modalSlideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal h2 {
+            color: #4facfe;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+
+        .modal p {
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                flex-direction: column;
+                padding: 15px;
+            }
+           
+            .crossword-grid {
+                grid-template-columns: repeat(10, 30px);
+                grid-template-rows: repeat(10, 30px);
+            }
+           
+            .cell {
+                width: 30px;
+                height: 30px;
+                font-size: 14px;
+            }
+           
+            .header h1 {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🧩 Word Guessing Game</h1>
+            <p>ปริศนาอักษรไขว้เพื่อการเรียนรู้ที่สนุก</p>
+        </div>
+
+        <div class="game-container">
+            <div class="crossword-section">
+                <div class="difficulty-selector">
+                    <button class="difficulty-btn active" data-level="easy">ง่าย</button>
+                    <button class="difficulty-btn" data-level="medium">กลาง</button>
+                    <button class="difficulty-btn" data-level="hard">ยาก</button>
+                </div>
+
+                <div class="timer" id="timer">⏰ 00:00</div>
+               
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+                </div>
+
+                <div class="crossword-grid" id="crosswordGrid"></div>
+
+                <div class="controls">
+                    <button class="btn btn-primary" onclick="checkAnswers()">✅ ตรวจคำตอบ</button>
+                    <button class="btn btn-warning" onclick="getHint()">💡 คำใบ้</button>
+                    <button class="btn btn-success" onclick="newGame()">🎮 เกมใหม่</button>
+                </div>
+            </div>
+
+            <div class="clues-section">
+                <div class="stats">
+                    <div class="stat-item">
+                        <div class="stat-number" id="correctCount">0</div>
+                        <div class="stat-label">ถูกต้อง</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="totalWords">0</div>
+                        <div class="stat-label">ทั้งหมด</div>
+                    </div>
+                    <div class="stat-item">
+                        <div class="stat-number" id="hintsUsed">0</div>
+                        <div class="stat-label">คำใบ้ใช้</div>
+                    </div>
+                </div>
+
+                <div class="clues">
+                    <h3>📝 คำใบ้แนวขวาง (Across)</h3>
+                    <div id="acrossClues"></div>
+                </div>
+
+                <div class="clues">
+                    <h3>📝 คำใบ้แนวดิ่ง (Down)</h3>
+                    <div id="downClues"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="gameModal">
+        <div class="modal-content">
+            <h2 id="modalTitle">🎉 ยินดีด้วย!</h2>
+            <p id="modalMessage">คุณทำปริศนาเสร็จแล้ว!</p>
+            <button class="btn btn-primary" onclick="closeModal()">ปิด</button>
+            <button class="btn btn-success" onclick="newGame(); closeModal();">เล่นใหม่</button>
+        </div>
+    </div>
+
+    <script>
+        let currentLevel = 'easy';
+        let gameData = {};
+        let startTime = Date.now();
+        let timerInterval;
+        let hintsUsed = 0;
+        let currentFocus = null;
+
+        // คลังคำศัพท์ที่เชื่อมโยงกันแยกตามระดับ
+        const crosswordPuzzles = {
+            easy: [
+                {
+                    words: {
+                        across: {
+                            1: { word: "CAT", clue: "สัตว์เลี้ยงที่มีหนวดและจับหนู", row: 1, col: 1, length: 3 },
+                            4: { word: "DOG", clue: "สัตว์เลี้ยงที่เห่าและซื่อสัตย์", row: 3, col: 1, length: 3 }
+                        },
+                        down: {
+                            2: { word: "COW", clue: "สัตว์ใหญ่ที่ให้นมและกินหญ้า", row: 1, col: 1, length: 3 },
+                            3: { word: "AGO", clue: "เวลาที่ผ่านไปแล้ว", row: 1, col: 3, length: 3 }
+                        }
+                    }
+                },
+                {
+                    words: {
+                        across: {
+                            1: { word: "SUN", clue: "ดาวที่ให้แสงสว่างในตอนกลางวัน", row: 1, col: 1, length: 3 },
+                            4: { word: "NET", clue: "ตาข่ายสำหรับจับปลาหรือเล่นกีฬา", row: 3, col: 1, length: 3 }
+                        },
+                        down: {
+                            2: { word: "SIN", clue: "การกระทำที่ผิด", row: 1, col: 1, length: 3 },
+                            3: { word: "NUT", clue: "เมล็ดแข็งที่กินได้", row: 1, col: 3, length: 3 }
+                        }
+                    }
+                },
+                {
+                    words: {
+                        across: {
+                            1: { word: "BAT", clue: "สัตว์บินได้ในตอนกลางคืน", row: 1, col: 1, length: 3 },
+                            4: { word: "TOP", clue: "ส่วนบนสุดของสิ่งใดสิ่งหนึ่ง", row: 3, col: 1, length: 3 }
+                        },
+                        down: {
+                            2: { word: "BOT", clue: "หุ่นยนต์หรือโปรแกรมอัตโนมัติ", row: 1, col: 1, length: 3 },
+                            3: { word: "TAP", clue: "ก๊อกน้ำหรือการเคาะเบาๆ", row: 1, col: 3, length: 3 }
+                        }
+                    }
+                },
+                {
+                    words: {
+                        across: {
+                            1: { word: "BED", clue: "เฟอร์นิเจอร์สำหรับนอน", row: 1, col: 1, length: 3 },
+                            4: { word: "EGG", clue: "สิ่งที่ไก่ออกและกินได้", row: 3, col: 1, length: 3 }
+                        },
+                        down: {
+                            2: { word: "BEE", clue: "แมลงที่ทำน้ำผึ้ง", row: 1, col: 1, length: 3 },
+                            3: { word: "DIG", clue: "การขุดหลุมในดิน", row: 1, col: 3, length: 3 }
+                        }
+                    }
+                },
+                {
+                    words: {
+                        across: {
+                            1: { word: "HAT", clue: "สิ่งที่สวมบนหัว", row: 1, col: 1, length: 3 },
+                            4: { word: "ART", clue: "งานสร้างสรรค์ที่สวยงาม", row: 3, col: 1, length: 3 }
+                        },
+                        down: {
+                            2: { word: "HAM", clue: "เนื้อหมูแปรรูป", row: 1, col: 1, length: 3 },
+                            3: { word: "TRY", clue: "การพยายามทำสิ่งใดสิ่งหนึ่ง", row: 1, col: 3, length: 3 }
+                        }
+                    }
+                },
+                {
+                    words: {
+                        across: {
+                            1: { word: "PEN", clue: "เครื่องเขียนสำหรับเขียนหนังสือ", row: 1, col: 1, length: 3 },
+                            4: { word: "EYE", clue: "อวัยวะสำหรับมองเห็น", row: 3, col: 1, length: 3 }
+                        },
+                        down: {
+                            2: { word: "PET", clue: "สัตว์เลี้ยงในบ้าน", row: 1, col: 1, length: 3 },
+                            3: { word: "NEW", clue: "สิ่งที่ไม่เก่า", row: 1, col: 3, length: 3 }
+                        }
+                    }
+                }
+            ],
+            medium: [
+                {
+                    words: {
+                        across: {
+                            1: { word: "HOUSE", clue: "สถานที่อยู่อาศัยของครอบครัว", row: 1, col: 1, length: 5 },
+                            6: { word: "MOUSE", clue: "สัตว์เล็กที่แมวชอบจับ", row: 3, col: 1, length: 5 }
+                        },
+                        down: {
+                            2: { word: "HUM", clue: "เสียงร้องเพลงปิดปาก", row: 1, col: 1, length: 3 },
+                            3: { word: "OUT", clue: "ข้างนอกหรือออกไป", row: 1, col: 2, length: 3 },
+                            4: { word: "USE", clue: "การนำมาใช้ประโยชน์", row: 1, col: 3, length: 3 },
+                            5: { word: "SEE", clue: "การมองเห็นด้วยตา", row: 1, col: 4, length: 3 }
+                        }
+                    }
+                },
+                {
+                    words: {
+                        across: {
+                            1: { word: "WATER", clue: "ของเหลวใสที่จำเป็นต่อชีวิต", row: 1, col: 1, length: 5 },
+                            6: { word: "AFTER", clue: "หลังจากเวลาหรือเหตุการณ์", row: 3, col: 1, length: 5 }
+                        },
+                        down: {
+                            2: { word: "WAR", clue: "การต่อสู้ระหว่างประเทศ", row: 1, col: 1, length: 3 },
+                            3: { word: "ART", clue: "งานสร้างสรรค์ที่สวยงาม", row: 1, col: 2, length: 3 },
+                            4: { word: "TET", clue: "เทศกาลปีใหม่เวียดนาม", row: 1, col: 3, length: 3 },
+                            5: { word: "EEL", clue: "ปลายาวคล้ายงู", row: 1, col: 4, length: 3 }
+                        }
+                    }
+                },
+                {
+                    words: {
+                        across: {
+                            1: { word: "BREAD", clue: "อาหารที่ทำจากแป้งและอบ", row: 1, col: 1, length: 5 },
+                            6: { word: "DREAM", clue: "สิ่งที่เห็นในขณะหลับ", row: 3, col: 1, length: 5 }
+                        },
+                        down: {
+                            2: { word: "BED", clue: "เฟอร์นิเจอร์สำหรับนอน", row: 1, col: 1, length: 3 },
+                            3: { word: "RED", clue: "สีของเลือดและไฟ", row: 1, col: 2, length: 3 },
+                            4: { word: "EAR", clue: "อวัยวะสำหรับฟัง", row: 1, col: 3, length: 3 },
+                            5: { word: "ARM", clue: "ส่วนของร่างกายจากไหล่ถึงมือ", row: 1, col: 4, length: 3 }
+                        }
+                    }
+                },
+                {
+                    words: {
+                        across: {
+                            1: { word: "CHAIR", clue: "เฟอร์นิเจอร์สำหรับนั่ง", row: 1, col: 1, length: 5 },
+                            6: { word: "HEART", clue: "อวัยวะที่สูบฉีดเลือด", row: 3, col: 1, length: 5 }
+                        },
+                        down: {
+                            2: { word: "CAR", clue: "ยานพาหนะสี่ล้อ", row: 1, col: 1, length: 3 },
+                            3: { word: "HEN", clue: "ไก่ตัวเมีย", row: 1, col: 2, length: 3 },
+                            4: { word: "AIR", clue: "สิ่งที่เราหายใจ", row: 1, col: 3, length: 3 },
+                            5: { word: "IRE", clue: "ความโกรธแค้น", row: 1, col: 4, length: 3 }
+                        }
+                    }
+                }
+            ],
+            hard: [
+                {
+                    words: {
+                        across: {
+                            1: { word: "COMPUTER", clue: "เครื่องมือสำหรับประมวลผลข้อมูล", row: 1, col: 1, length: 8 },
+                            9: { word: "ELEPHANT", clue: "สัตว์ใหญ่ที่มีงวงยาวและหูใหญ่", row: 3, col: 1, length: 8 }
+                        },
+                        down: {
+                            2: { word: "COE", clue: "ส่วนกลางของข้าวโพด", row: 1, col: 1, length: 3 },
+                            3: { word: "OLE", clue: "คำอุทานแสดงความชื่นชม", row: 1, col: 2, length: 3 },
+                            4: { word: "MEN", clue: "ผู้ชายหลายคน", row: 1, col: 3, length: 3 },
+                            5: { word: "PEP", clue: "พลังงานและความกระตือรือร้น", row: 1, col: 4, length: 3 },
+                            6: { word: "UTE", clue: "รถกระบะขนาดเล็ก", row: 1, col: 5, length: 3 },
+                            7: { word: "TEN", clue: "ตัวเลขหลังจากเก้า", row: 1, col: 6, length: 3 },
+                            8: { word: "ERA", clue: "ยุคสมัยหรือช่วงเวลา", row: 1, col: 7, length: 3 }
+                        }
+                    }
+                },
+                {
+                    words: {
+                        across: {
+                            1: { word: "HOSPITAL", clue: "สถานที่รักษาคนป่วย", row: 1, col: 1, length: 8 },
+                            9: { word: "SANDWICH", clue: "อาหารที่ใส่ไส้ระหว่างขนมปัง", row: 3, col: 1, length: 8 }
+                        },
+                        down: {
+                            2: { word: "HAS", clue: "คำกริยาแสดงการมี", row: 1, col: 1, length: 3 },
+                            3: { word: "OAK", clue: "ต้นไม้ใหญ่ที่แข็งแรง", row: 1, col: 2, length: 3 },
+                            4: { word: "SIN", clue: "การกระทำที่ผิด", row: 1, col: 3, length: 3 },
+                            5: { word: "PAN", clue: "ภาชนะสำหรับทอดอาหาร", row: 1, col: 4, length: 3 },
+                            6: { word: "INN", clue: "โรงแรมเล็กๆ", row: 1, col: 5, length: 3 },
+                            7: { word: "TIC", clue: "การเคลื่อนไหวแบบกะทันหัน", row: 1, col: 6, length: 3 },
+                            8: { word: "ACH", clue: "เสียงแสดงความเจ็บปวด", row: 1, col: 7, length: 3 }
+                        }
+                    }
+                },
+                {
+                    words: {
+                        across: {
+                            1: { word: "BIRTHDAY", clue: "วันที่คนเกิดมาในโลก", row: 1, col: 1, length: 8 },
+                            9: { word: "AIRPLANE", clue: "ยานพาหนะที่บินในอากาศ", row: 3, col: 1, length: 8 }
+                        },
+                        down: {
+                            2: { word: "BAR", clue: "สถานที่ขายเครื่องดื่ม", row: 1, col: 1, length: 3 },
+                            3: { word: "ILL", clue: "สภาพที่ไม่สบาย", row: 1, col: 2, length: 3 },
+                            4: { word: "RIP", clue: "การฉีกหรือขาด", row: 1, col: 3, length: 3 },
+                            5: { word: "TIP", clue: "เงินให้พิเศษแก่พนักงาน", row: 1, col: 4, length: 3 },
+                            6: { word: "HIP", clue: "ส่วนของร่างกายข้างลำตัว", row: 1, col: 5, length: 3 },
+                            7: { word: "DAM", clue: "เขื่อนกั้นน้ำ", row: 1, col: 6, length: 3 },
+                            8: { word: "AYE", clue: "คำตอบรับแบบเก่า", row: 1, col: 7, length: 3 }
+                        }
+                    }
+                }
+            ]
+        };
+
+        let currentPuzzle = null;
+        let usedPuzzles = { easy: [], medium: [], hard: [] };
+
+        function generateRandomPuzzle(level) {
+            const availablePuzzles = crosswordPuzzles[level].filter((_, index) =>
+                !usedPuzzles[level].includes(index)
+            );
+           
+            // ถ้าใช้ปริศนาหมดแล้ว ให้รีเซ็ต
+            if (availablePuzzles.length === 0) {
+                usedPuzzles[level] = [];
+                availablePuzzles.push(...crosswordPuzzles[level]);
+            }
+           
+            // สุ่มเลือกปริศนา
+            const randomIndex = Math.floor(Math.random() * availablePuzzles.length);
+            const selectedPuzzle = availablePuzzles[randomIndex];
+           
+            // เก็บ index ที่ใช้แล้ว
+            const originalIndex = crosswordPuzzles[level].indexOf(selectedPuzzle);
+            usedPuzzles[level].push(originalIndex);
+           
+            return createCrosswordGrid(selectedPuzzle);
+        }
+       
+        function createCrosswordGrid(puzzleData) {
+            const grid = Array(10).fill().map(() => Array(10).fill(''));
+           
+            // วางคำแนวขวาง
+            for (let [num, word] of Object.entries(puzzleData.words.across)) {
+                for (let i = 0; i < word.length; i++) {
+                    grid[word.row][word.col + i] = word.word[i];
+                }
+            }
+           
+            // วางคำแนวดิ่ง
+            for (let [num, word] of Object.entries(puzzleData.words.down)) {
+                for (let i = 0; i < word.length; i++) {
+                    grid[word.row + i][word.col] = word.word[i];
+                }
+            }
+           
+            return {
+                grid: grid,
+                words: {
+                    across: puzzleData.words.across,
+                    down: puzzleData.words.down
+                }
+            };
+        }
+
+        function initGame() {
+            currentPuzzle = generateRandomPuzzle(currentLevel);
+            gameData = currentPuzzle;
+            createGrid();
+            displayClues();
+            updateStats();
+            startTimer();
+        }
+
+        function createGrid() {
+            const grid = document.getElementById('crosswordGrid');
+            grid.innerHTML = '';
+           
+            for (let row = 0; row < 10; row++) {
+                for (let col = 0; col < 10; col++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.row = row;
+                    cell.dataset.col = col;
+                   
+                    const letter = gameData.grid[row][col];
+                    if (letter === '') {
+                        cell.classList.add('black');
+                    } else {
+                        const input = document.createElement('input');
+                        input.type = 'text';
+                        input.maxLength = 1;
+                        input.addEventListener('input', handleInput);
+                        input.addEventListener('focus', handleFocus);
+                        input.addEventListener('keydown', handleKeyDown);
+                        cell.appendChild(input);
+                       
+                        // Add word numbers
+                        const wordNumber = getWordNumber(row, col);
+                        if (wordNumber) {
+                            const numberSpan = document.createElement('span');
+                            numberSpan.className = 'cell-number';
+                            numberSpan.textContent = wordNumber;
+                            cell.appendChild(numberSpan);
+                        }
+                    }
+                   
+                    grid.appendChild(cell);
+                }
+            }
+        }
+
+        function getWordNumber(row, col) {
+            const allWords = { ...gameData.words.across, ...gameData.words.down };
+            for (let [num, word] of Object.entries(allWords)) {
+                if (word.row === row && word.col === col) {
+                    return num;
+                }
+            }
+            return null;
+        }
+
+        function displayClues() {
+            const acrossClues = document.getElementById('acrossClues');
+            const downClues = document.getElementById('downClues');
+           
+            acrossClues.innerHTML = '';
+            downClues.innerHTML = '';
+           
+            for (let [num, word] of Object.entries(gameData.words.across)) {
+                const clueDiv = document.createElement('div');
+                clueDiv.className = 'clue-item';
+                clueDiv.innerHTML = `<span class="clue-number">${num}.</span>${word.clue} (${word.length} ตัวอักษร)`;
+                clueDiv.addEventListener('click', () => highlightWord(word, 'across'));
+                acrossClues.appendChild(clueDiv);
+            }
+           
+            for (let [num, word] of Object.entries(gameData.words.down)) {
+                const clueDiv = document.createElement('div');
+                clueDiv.className = 'clue-item';
+                clueDiv.innerHTML = `<span class="clue-number">${num}.</span>${word.clue} (${word.length} ตัวอักษร)`;
+                clueDiv.addEventListener('click', () => highlightWord(word, 'down'));
+                downClues.appendChild(clueDiv);
+            }
+        }
+
+        function highlightWord(word, direction) {
+            // Clear previous highlights
+            document.querySelectorAll('.cell.active').forEach(cell => {
+                cell.classList.remove('active');
+            });
+           
+            // Highlight current word
+            for (let i = 0; i < word.length; i++) {
+                const row = direction === 'across' ? word.row : word.row + i;
+                const col = direction === 'across' ? word.col + i : word.col;
+                const cell = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+                if (cell && !cell.classList.contains('black')) {
+                    cell.classList.add('active');
+                }
+            }
+        }
+
+        function handleInput(e) {
+            const input = e.target;
+            const value = input.value.toUpperCase();
+            input.value = value;
+           
+            if (value && e.inputType !== 'deleteContentBackward') {
+                moveToNextCell(input);
+            }
+           
+            checkProgress();
+        }
+
+        function handleFocus(e) {
+            currentFocus = e.target;
+        }
+
+        function handleKeyDown(e) {
+            const input = e.target;
+            const cell = input.parentElement;
+            const row = parseInt(cell.dataset.row);
+            const col = parseInt(cell.dataset.col);
+           
+            switch(e.key) {
+                case 'ArrowRight':
+                    moveTo(row, col + 1);
+                    break;
+                case 'ArrowLeft':
+                    moveTo(row, col - 1);
+                    break;
+                case 'ArrowDown':
+                    moveTo(row + 1, col);
+                    break;
+                case 'ArrowUp':
+                    moveTo(row - 1, col);
+                    break;
+                case 'Backspace':
+                    if (!input.value) {
+                        moveToPrevCell(input);
+                    }
+                    break;
+            }
+        }
+
+        function moveTo(row, col) {
+            if (row >= 0 && row < 10 && col >= 0 && col < 10) {
+                const targetCell = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+                const input = targetCell?.querySelector('input');
+                if (input) {
+                    input.focus();
+                }
+            }
+        }
+
+        function moveToNextCell(currentInput) {
+            const cell = currentInput.parentElement;
+            const row = parseInt(cell.dataset.row);
+            const col = parseInt(cell.dataset.col);
+            moveTo(row, col + 1);
+        }
+
+        function moveToPrevCell(currentInput) {
+            const cell = currentInput.parentElement;
+            const row = parseInt(cell.dataset.row);
+            const col = parseInt(cell.dataset.col);
+            moveTo(row, col - 1);
+        }
+
+        function checkAnswers() {
+            let correctWords = 0;
+            const totalWords = Object.keys(gameData.words.across).length + Object.keys(gameData.words.down).length;
+           
+            // Check across words
+            for (let [num, word] of Object.entries(gameData.words.across)) {
+                if (checkWord(word, 'across')) {
+                    correctWords++;
+                    markWordCorrect(word, 'across', num);
+                }
+            }
+           
+            // Check down words
+            for (let [num, word] of Object.entries(gameData.words.down)) {
+                if (checkWord(word, 'down')) {
+                    correctWords++;
+                    markWordCorrect(word, 'down', num);
+                }
+            }
+           
+            document.getElementById('correctCount').textContent = correctWords;
+           
+            if (correctWords === totalWords) {
+                showCompletionModal();
+            }
+        }
+
+        function checkWord(word, direction) {
+            let userAnswer = '';
+            for (let i = 0; i < word.length; i++) {
+                const row = direction === 'across' ? word.row : word.row + i;
+                const col = direction === 'across' ? word.col + i : word.col;
+                const cell = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+                const input = cell?.querySelector('input');
+                userAnswer += input?.value || '';
+            }
+            return userAnswer.toLowerCase() === word.word.toLowerCase();
+        }
+
+        function markWordCorrect(word, direction, num) {
+            // Mark cells as correct
+            for (let i = 0; i < word.length; i++) {
+                const row = direction === 'across' ? word.row : word.row + i;
+                const col = direction === 'across' ? word.col + i : word.col;
+                const cell = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+                if (cell) {
+                    cell.classList.add('correct');
+                }
+            }
+           
+            // Mark clue as completed
+            const clueItems = document.querySelectorAll('.clue-item');
+            clueItems.forEach(item => {
+                if (item.textContent.startsWith(`${num}.`)) {
+                    item.classList.add('completed');
+                }
+            });
+        }
+
+        function getHint() {
+            const allWords = { ...gameData.words.across, ...gameData.words.down };
+            const uncompletedWords = [];
+           
+            for (let [num, word] of Object.entries(allWords)) {
+                const direction = gameData.words.across[num] ? 'across' : 'down';
+                if (!checkWord(word, direction)) {
+                    uncompletedWords.push({ num, word, direction });
+                }
+            }
+           
+            if (uncompletedWords.length === 0) return;
+           
+            const randomWord = uncompletedWords[Math.floor(Math.random() * uncompletedWords.length)];
+            const word = randomWord.word;
+            const direction = randomWord.direction;
+           
+            // Fill first empty cell
+            for (let i = 0; i < word.length; i++) {
+                const row = direction === 'across' ? word.row : word.row + i;
+                const col = direction === 'across' ? word.col + i : word.col;
+                const cell = document.querySelector(`[data-row="${row}"][data-col="${col}"]`);
+                const input = cell?.querySelector('input');
+               
+                if (input && !input.value) {
+                    input.value = word.word[i].toUpperCase();
+                    hintsUsed++;
+                    document.getElementById('hintsUsed').textContent = hintsUsed;
+                    break;
+                }
+            }
+           
+            checkProgress();
+        }
+
+        function checkProgress() {
+            let filledCells = 0;
+            let totalCells = 0;
+           
+            document.querySelectorAll('.cell input').forEach(input => {
+                totalCells++;
+                if (input.value) filledCells++;
+            });
+           
+            const progress = (filledCells / totalCells) * 100;
+            document.getElementById('progressFill').style.width = progress + '%';
+        }
+
+        function updateStats() {
+            const totalWords = Object.keys(gameData.words.across).length + Object.keys(gameData.words.down).length;
+            document.getElementById('totalWords').textContent = totalWords;
+            document.getElementById('correctCount').textContent = 0;
+            document.getElementById('hintsUsed').textContent = hintsUsed;
+        }
+
+        function startTimer() {
+            startTime = Date.now();
+            if (timerInterval) clearInterval(timerInterval);
+           
+            timerInterval = setInterval(() => {
+                const elapsed = Math.floor((Date.now() - startTime) / 1000);
+                const minutes = Math.floor(elapsed / 60);
+                const seconds = elapsed % 60;
+                document.getElementById('timer').textContent =
+                    `⏰ ${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        function newGame() {
+            hintsUsed = 0;
+            // สร้างปริศนาใหม่
+            initGame();
+        }
+
+        function showCompletionModal() {
+            const elapsed = Math.floor((Date.now() - startTime) / 1000);
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+            const timeStr = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+           
+            document.getElementById('modalTitle').textContent = '🎉 ยินดีด้วย!';
+            document.getElementById('modalMessage').innerHTML =
+                `คุณทำปริศนาเสร็จแล้ว!<br>เวลาที่ใช้: ${timeStr}<br>คำใบ้ที่ใช้: ${hintsUsed} ครั้ง`;
+            document.getElementById('gameModal').style.display = 'flex';
+        }
+
+        function closeModal() {
+            document.getElementById('gameModal').style.display = 'none';
+        }
+
+        // Event listeners
+        document.querySelectorAll('.difficulty-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                document.querySelectorAll('.difficulty-btn').forEach(b => b.classList.remove('active'));
+                e.target.classList.add('active');
+                currentLevel = e.target.dataset.level;
+                initGame();
+            });
+        });
+
+        // Initialize game
+        initGame();
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96ad423447ef732e',t:'MTc1NDQ2OTkzMi4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
